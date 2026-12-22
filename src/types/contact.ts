@@ -8,3 +8,6 @@ export type ContactSubmitResult = {
 };
 
 export type ContactSubmitFieldErrors = Partial<Record<keyof ContactFormValues, string[]>>;
+
+export type CreateContactMessageResult =
+  { isOk: true; message: string } | { isOk: false; fieldErrors: ContactSubmitFieldErrors };

@@ -47,6 +47,7 @@ function sortResources(
 export function filterKnowledgeResources(
   resources: KnowledgeResource[],
   query: ResourceListQuery,
+  perPage = RESOURCES_PER_PAGE,
 ): ResourceListResponse {
   const featured = resources.filter((resource) => resource.isFeatured);
 
@@ -66,16 +67,16 @@ export function filterKnowledgeResources(
   const sorted = sortResources(matched, query.sort);
 
   const total = sorted.length;
-  const totalPages = Math.max(1, Math.ceil(total / RESOURCES_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
   const page = Math.min(query.page, totalPages);
-  const start = (page - 1) * RESOURCES_PER_PAGE;
-  const paginatedResources = sorted.slice(start, start + RESOURCES_PER_PAGE);
+  const start = (page - 1) * perPage;
+  const paginatedResources = sorted.slice(start, start + perPage);
 
   return {
     data: paginatedResources,
     total,
     page,
-    perPage: RESOURCES_PER_PAGE,
+    perPage,
     totalPages,
     featured,
   };

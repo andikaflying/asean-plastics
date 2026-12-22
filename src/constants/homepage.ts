@@ -1,5 +1,15 @@
 import type { HeroSlide, OfferPillar } from '@/types/homepage';
 
+export const HOMEPAGE_NEWS_SLUGS = [
+  'asean-ministers-endorse-strengthened-targets-for-marine-debris-reduction',
+  'world-bank-and-asean-launch-marine-plastics-innovation-fund',
+  'philippines-coastal-towns-report-drop-in-beach-waste',
+  'thai-packaging-consortium',
+  'highlights-2025-asean-ocean-plastics-symposium-bali',
+] as const;
+
+export const HOMEPAGE_RESOURCE_COUNT = 6;
+
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'cleaner-seas',
