@@ -10,6 +10,7 @@ import { PartnershipsSection } from '@/components/features/home/PartnershipsSect
 import { TrainingSection } from '@/components/features/home/TrainingSection';
 import { OpportunitiesSection } from '@/components/features/home/OpportunitiesSection';
 import { NewsSection } from '@/components/features/home/NewsSection';
+import { getHomepageContent } from '@/server/data/homepage';
 
 export const metadata: Metadata = {
   title: 'ASEAN Plastics Knowledge Platform',
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
     'Uniting Southeast Asia to end marine plastic pollution through shared research, hands-on training, and cross-border collaboration.',
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { newsArticles, resources } = await getHomepageContent();
+
   return (
     <>
       <div className="relative isolate overflow-hidden bg-linear-to-b from-blue-50 from-80% to-white to-98%">
@@ -34,14 +37,14 @@ export default function HomePage() {
       <Section tone="cream" className="lg:pb-10">
         <WhatWeOffer />
       </Section>
-      <KnowledgeHubSection />
+      <KnowledgeHubSection resources={resources} />
       <PartnershipsSection />
       <TrainingSection />
       <Section tone="cream" className="py-12 sm:py-16 lg:py-24">
         <OpportunitiesSection />
       </Section>
       <Container className="py-10 sm:py-14 lg:py-24">
-        <NewsSection />
+        <NewsSection articles={newsArticles} />
       </Container>
     </>
   );

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { Container } from '@/components/layout/Container';
 import { KnowledgeHubHero } from '@/components/features/knowledge-hub/KnowledgeHubHero';
 import { FeaturedResources } from '@/components/features/knowledge-hub/FeaturedResources';
@@ -11,9 +13,12 @@ import {
   toURLSearchParams,
   parseKnowledgeHubSearchParams,
   hasActiveKnowledgeHubFilters,
+  serializeKnowledgeHubQuery,
 } from '@/lib/knowledge-hub-params';
-import { fetchKnowledgeResources } from '@/services/knowledge-resources';
+import { listKnowledgeResources } from '@/server/data/knowledge-resources';
 import { KNOWLEDGE_RESOURCE_KEYS } from '@/constants/query-keys';
+import { COOKIE_NAMES } from '@/constants/bff';
+import { SORT_OPTIONS } from '@/constants/knowledge-hub';
 import type { NextSearchParams } from '@/lib/knowledge-hub-params';
 
 export const metadata: Metadata = {
@@ -27,10 +32,26 @@ type KnowledgeHubPageProps = {
 };
 
 export default async function KnowledgeHubPage({ searchParams }: KnowledgeHubPageProps) {
-  const query = parseKnowledgeHubSearchParams(toURLSearchParams(await searchParams));
+  const urlSearchParams = toURLSearchParams(await searchParams);
+  const query = parseKnowledgeHubSearchParams(urlSearchParams);
+
+  // A returning visitor's sort choice lives in a cookie; fold it into the URL
+  // (the single source of truth for client + server) when none was given.
+  if (!urlSearchParams.has('sort')) {
+    const savedSort = (await cookies()).get(COOKIE_NAMES.knowledgeHubSort)?.value;
+    const isValidSavedSort = SORT_OPTIONS.some((option) => option.value === savedSort);
+
+    if (savedSort && isValidSavedSort && savedSort !== query.sort) {
+      const queryString = serializeKnowledgeHubQuery({
+        ...query,
+        sort: savedSort as typeof query.sort,
+      });
+      redirect(`/knowledge-hub?${queryString}`);
+    }
+  }
 
   const queryClient = getQueryClient();
-  const resourceList = await fetchKnowledgeResources(query);
+  const resourceList = await listKnowledgeResources(query);
   queryClient.setQueryData(KNOWLEDGE_RESOURCE_KEYS.list(query), resourceList);
 
   const shouldShowFeatured = query.page === 1 && !hasActiveKnowledgeHubFilters(query);

@@ -3,17 +3,8 @@ import { Typography } from '@/components/common/design-system/Typography';
 import { getButtonClassNames } from '@/components/common/design-system/Button';
 import { NewsFeatureCard } from './NewsFeatureCard';
 import { NewsCard } from './NewsCard';
-import newsArticles from '@/mock/news.json';
 import type { NewsArticle } from '@/types/news';
 import Image from 'next/image';
-
-const HOMEPAGE_NEWS_SLUGS = [
-  'asean-ministers-endorse-strengthened-targets-for-marine-debris-reduction',
-  'world-bank-and-asean-launch-marine-plastics-innovation-fund',
-  'philippines-coastal-towns-report-drop-in-beach-waste',
-  'thai-packaging-consortium',
-  'highlights-2025-asean-ocean-plastics-symposium-bali',
-];
 
 function AccentMark() {
   return (
@@ -39,11 +30,11 @@ function AccentMark() {
   );
 }
 
-export function NewsSection() {
-  const articles = HOMEPAGE_NEWS_SLUGS.map((slug) =>
-    (newsArticles as NewsArticle[]).find((article) => article.slug === slug),
-  ).filter((article): article is NewsArticle => Boolean(article));
+type NewsSectionProps = {
+  articles: NewsArticle[];
+};
 
+export function NewsSection({ articles }: NewsSectionProps) {
   const [featuredArticle, ...gridArticles] = articles;
 
   if (!featuredArticle) return null;

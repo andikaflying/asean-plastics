@@ -2,15 +2,14 @@ import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { SectionHeading } from '@/components/layout/SectionHeading';
 import { Carousel } from '@/components/common/design-system/Carousel';
-import knowledgeResources from '@/mock/knowledge-resources.json';
 import type { KnowledgeResource } from '@/types/knowledge-resource';
 import { ResourceCard } from './ResourceCard';
 
-const FEATURED_RESOURCE_COUNT = 6;
+type KnowledgeHubSectionProps = {
+  resources: KnowledgeResource[];
+};
 
-export function KnowledgeHubSection() {
-  const resources = (knowledgeResources as KnowledgeResource[]).slice(0, FEATURED_RESOURCE_COUNT);
-
+export function KnowledgeHubSection({ resources }: KnowledgeHubSectionProps) {
   return (
     <Section
       tone="blue"

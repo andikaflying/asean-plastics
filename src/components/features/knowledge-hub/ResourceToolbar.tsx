@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 import { Container } from '@/components/layout/Container';
 import { SearchInput } from '@/components/common/design-system/SearchInput';
 import { Select } from '@/components/common/design-system/Select';
+import { COOKIE_NAMES } from '@/constants/bff';
 import { SORT_OPTIONS } from '@/constants/knowledge-hub';
 import { useKnowledgeHubUrl } from '@/hooks/useKnowledgeHubUrl';
 import type { ResourceSortOrder } from '@/types/knowledge-resource';
+import { setBrowserCookie } from '@/utils/browser-cookie';
 
 const SEARCH_DEBOUNCE_MS = 1000;
 
@@ -51,6 +53,7 @@ export function ResourceToolbar() {
   }, [searchValue, query.q]);
 
   function handleSortChange(value: string) {
+    setBrowserCookie(COOKIE_NAMES.knowledgeHubSort, value);
     updateQuery({ sort: value as ResourceSortOrder, page: 1 });
   }
 

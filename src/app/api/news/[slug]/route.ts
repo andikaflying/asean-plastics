@@ -1,18 +1,19 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import newsFixture from '@/mock/news.json';
-import type { NewsArticle } from '@/types/news';
 import { applyMockRequestBehavior } from '@/lib/mock-request';
+import { getNewsArticle, NewsNotFoundError } from '@/server/data/news';
 
 export async function GET(request: NextRequest, ctx: RouteContext<'/api/news/[slug]'>) {
   const mockResponse = await applyMockRequestBehavior(request);
   if (mockResponse) return mockResponse;
 
   const { slug } = await ctx.params;
-  const article = (newsFixture as NewsArticle[]).find((newsArticle) => newsArticle.slug === slug);
 
-  if (!article) {
-    return NextResponse.json({ message: 'Article not found' }, { status: 404 });
+  try {
+    return NextResponse.json(await getNewsArticle(slug));
+  } catch (error) {
+    if (error instanceof NewsNotFoundError) {
+      return NextResponse.json({ message: 'Article not found' }, { status: 404 });
+    }
+    throw error;
   }
-
-  return NextResponse.json(article);
 }
