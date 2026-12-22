@@ -35,13 +35,30 @@ src/
 │   │   ├── news/[slug]/page.tsx        # News Detail
 │   │   ├── contact/page.tsx
 │   │   └── [...placeholder]/page.tsx   # undesigned nav items
-│   └── api/                            # Mock API route handlers
+│   └── api/                            # Web BFF handlers + api/mobile/v1/* (native-app BFF)
+├── proxy.ts                        # request id, mobile versioning/gating, CSRF cookie
 ├── components/
 │   ├── common/design-system/      # design system
 │   ├── layout/            # Header, Footer, Container, Section
 │   └── features/          # domain-specific composites
+├── server/            # server-only (`import 'server-only'`): never imported by client code
+│   ├── data/          # data access layer — single source of truth for pages + handlers
+│   ├── bff/mobile/    # presenters + response helpers shaping payloads for the native app
+│   ├── proxy/         # modules composed by src/proxy.ts (CSRF, mobile client gate)
+│   └── upstream/      # fetchUpstream(): real backend when UPSTREAM_API_URL is set, else mock/
 ├── services/  hooks/  lib/  utils/  types/  constants/  styles/  mock/
 ```
+
+## BFF
+
+- **Server Components and route handlers call `src/server/data/*` directly.** Never `fetch` our own
+  `/api/*` from the server.
+- **Client hooks call `src/services/*`**, which hit the web handlers in `src/app/api/*` (thin:
+  mock behaviour → rate limit → data layer → JSON).
+- **Native app** uses `/api/mobile/v1/*` (envelope `{ data, meta }` / `{ error }`). Requests need
+  `X-Client-Platform` (`ios|android`) and `X-Client-Version`; `/config` is exempt from the version gate.
+- Only `src/server/upstream/client.ts` reads upstream configuration (`UPSTREAM_API_URL`).
+- Cookies: `csrf_token` (double-submit, issued by the proxy) and `kh_sort` (Knowledge Hub sort).
 
 ## Variable Naming
 

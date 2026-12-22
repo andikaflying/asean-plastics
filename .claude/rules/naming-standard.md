@@ -24,7 +24,9 @@ alwaysApply: true
 
 ```
 src/app/(site)/            → pages & layouts sharing header/footer
-src/app/api/                → mock API route handlers
+src/app/api/                → web BFF route handlers; api/mobile/v1/ = native-app BFF
+src/proxy.ts                → request id, mobile gating, CSRF cookie (one file per project)
+src/server/                 → server-only: data/ (DAL), bff/mobile/ (presenters), proxy/, upstream/
 src/components/common/design-system/  → design system primitives (Button, Typography, ...)
 src/components/layout/      → Header, Footer, Container
 src/components/features/    → domain-specific composites, grouped by feature
